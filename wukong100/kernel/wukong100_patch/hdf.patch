@@ -333,10 +333,11 @@ diff --git a/drivers/input/misc/Makefile b/drivers/input/misc/Makefile
 index 04296a4ab..31315c7ac 100644
 --- a/drivers/input/misc/Makefile
 +++ b/drivers/input/misc/Makefile
-@@ -90,3 +90,22 @@ obj-$(CONFIG_INPUT_WM831X_ON)		+= wm831x-on.o
+@@ -90,3 +90,23 @@ obj-$(CONFIG_INPUT_WM831X_ON)		+= wm831x-on.o
  obj-$(CONFIG_INPUT_XEN_KBDDEV_FRONTEND)	+= xen-kbdfront.o
  obj-$(CONFIG_INPUT_YEALINK)		+= yealink.o
  obj-$(CONFIG_INPUT_IDEAPAD_SLIDEBAR)	+= ideapad_slidebar.o
++obj-$(CONFIG_INPUT_PROX_LDO)		+= prox_ldo.o
 +
 +ccflags-y +=-I$(srctree)/drivers/hdf/framework/model/input/driver \
 +             -I$(srctree)/drivers/hdf/framework/model/input/driver/input_bus_ops \
