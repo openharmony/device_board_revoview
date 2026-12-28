@@ -4,13 +4,14 @@
 # Builds the Wukong100 kernel with the Redisp display driver.  The kernel
 # action of BUILD.gn runs this file in place of build_kernel.sh when
 # redisp_wukong100_kernel is true: from the root build directory, with the
-# same four arguments.
+# same arguments.
 #
 #   build_kernel_redisp.sh <kernel source, relative to the build dir>
-#       <product name> <root build dir, absolute> <userdebug|user>
+#       <product name> <root build dir, absolute> <userdebug|user> [...]
 #
 # It runs the steps of the build_kernel.sh beside it, as that file stands,
-# and makes the kernel twice where that file makes it once.  At the line
+# with all of the arguments: those after the fourth are that file's alone.
+# It makes the kernel twice where that file makes it once.  At the line
 # ./make_ohos.sh, that is after the board defconfig, the vendor kernel
 # patch, HDF and the common modules, it
 #
@@ -216,8 +217,8 @@ if [ "${1:-}" = --apply ]; then
 	exit 0
 fi
 
-if [ "$#" -ne 4 ]; then
-	echo "usage: $ME.sh <kernel source, relative to the build dir> <product name> <root build dir> <userdebug|user>" >&2
+if [ "$#" -lt 4 ]; then
+	echo "usage: $ME.sh <kernel source, relative to the build dir> <product name> <root build dir> <userdebug|user> [more arguments of build_kernel.sh]" >&2
 	exit 2
 fi
 
