@@ -13,6 +13,12 @@
 
 import("//build/config/clang/clang.gni")
 import("//build/ohos.gni")
+# redisp begin
+# The Redisp kernel is selected by one argument, which is false by default.
+# With false no block between these marks acts, and the three actions are
+# the ones they have always been.
+import("//device/soc/unisoc/p7885/hardware/display/redisp.gni")
+# redisp end
 kernel_build_script_dir = "//kernel/linux/linux-6.6"
 kernel_source_dir = "//kernel/linux/linux-6.6"
 
@@ -69,6 +75,19 @@ action("kernel") {
   if (erofs_enable) {
     inputs += [ "//vendor/revoview/${product_name}/overlay_config/erofs.patch" ]
   }
+  # redisp begin
+  # build_kernel_redisp.sh runs the steps of build_kernel.sh.  It makes the
+  # vendor's kernel first and keeps it for the updater images, then applies
+  # //kernel/linux/patches/linux-6.6/redisp_patch/redisp.patch to the generated
+  # kernel tree and makes the kernel again.
+  if (redisp_wukong100_kernel) {
+    script = "build_kernel_redisp.sh"
+    sources += [
+      "build_kernel.sh",
+      "//kernel/linux/patches/linux-6.6/redisp_patch/redisp.patch",
+    ]
+  }
+  # redisp end
 }
 
 action("make_boot_image") {
@@ -102,6 +121,12 @@ action("make_boot_image") {
     "//build/ohos/images:make_images",
     "//build/ohos/images:phone_ramdisk_image",
   ]
+  # redisp begin
+  # boot.img holds the kernel: packed again when the patch built it again.
+  if (redisp_wukong100_kernel) {
+    deps += [ ":kernel" ]
+  }
+  # redisp end
 }
 
 action("make_boot_updater_image") {
@@ -132,4 +157,14 @@ action("make_boot_updater_image") {
     "//build/ohos/images:make_images",
     "//build/ohos/images:phone_updater_ramdisk_image",
   ]
+  # redisp begin
+  # The updater draws through the vendor's display driver, so its two images
+  # keep the vendor's kernel and device tree, which the kernel action made
+  # before it applied the patch.  make_boot_updater_redisp.sh packs them with
+  # the board's make_boot.sh.
+  if (redisp_wukong100_kernel) {
+    script = "make_boot_updater_redisp.sh"
+    deps += [ ":kernel" ]
+  }
+  # redisp end
 }
